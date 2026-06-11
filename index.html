@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stanford AI Courses</title>
+<style>
+  :root {
+    --bg: #0d1117; --bg2: #161b22; --bg3: #1c2230;
+    --border: #30363d; --accent1: #58a6ff; --accent2: #3fb950;
+    --accent3: #f78166; --accent4: #d2a8ff; --accent5: #ffa657;
+    --text: #e6edf3; --muted: #8b949e;
+    --cs229: #58a6ff; --cs230: #ffa657; --cs25: #3fb950; --cme295: #f78166;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
+
+  header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 18px; font-weight: 700; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .badge-free { background: #1a4a1a; color: var(--accent2); border: 1px solid #2ea04340; }
+
+  .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg2); padding: 0 24px; gap: 4px; overflow-x: auto; }
+  .tab { padding: 10px 20px; cursor: pointer; font-size: 13px; font-weight: 600; border-bottom: 2px solid transparent; color: var(--muted); white-space: nowrap; transition: all .2s; }
+  .tab:hover { color: var(--text); }
+  .tab[data-tab="cs229"].active { border-color: var(--cs229); color: var(--cs229); }
+  .tab[data-tab="cs230"].active { border-color: var(--cs230); color: var(--cs230); }
+  .tab[data-tab="cs25"].active  { border-color: var(--cs25);  color: var(--cs25);  }
+  .tab[data-tab="cme295"].active{ border-color: var(--cme295);color: var(--cme295);}
+  .tab[data-tab="compare"].active{ border-color: var(--muted); color: var(--text); }
+
+  .panel { display: none; padding: 24px; max-width: 1100px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  .course-hero { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin-bottom: 20px; display: flex; gap: 20px; align-items: flex-start; }
+  .course-icon { width: 52px; height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .course-hero h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .course-hero p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; border: 1px solid; font-weight: 500; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media(max-width:700px){ .grid2 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .card h3 { font-size: 13px; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; letter-spacing: .5px; }
+  .card.no-mb { margin-bottom: 0; }
+
+  .prereq-item { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .prereq-item:last-child { border-bottom: none; }
+  .prereq-item .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+
+  .syllabus-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .syllabus-table th { background: var(--bg3); color: var(--muted); font-weight: 600; text-align: left; padding: 8px 12px; border-bottom: 2px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .syllabus-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .syllabus-table tr:hover td { background: var(--bg3); }
+  .topic-tag { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 4px; margin: 2px 2px 2px 0; font-weight: 500; }
+  .yt-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 8px; background: #1a0a0a; border: 1px solid #f7816640; border-radius: 4px; color: var(--cme295); text-decoration: none; white-space: nowrap; }
+  .yt-link:hover { background: #2a1010; }
+  .section-label td, td.section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; padding: 6px 12px !important; background: var(--bg3) !important; color: var(--muted); }
+
+  .tip-box { background: #0d1f2d; border: 1px solid #58a6ff30; border-left: 3px solid var(--accent1); border-radius: 6px; padding: 12px 14px; font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .tip-box b { color: var(--text); }
+  .tip-box a { text-decoration: none; }
+
+  /* Deep-dive concept blocks */
+  .concept-section { margin-bottom: 16px; }
+  .concept-section h3 { font-size: 14px; font-weight: 700; padding: 10px 16px; border-radius: 8px 8px 0 0; border: 1px solid var(--border); border-bottom: none; display: flex; align-items: center; gap: 8px; }
+  .concept-body { border: 1px solid var(--border); border-radius: 0 0 8px 8px; overflow: hidden; }
+  .concept-row { display: grid; grid-template-columns: 200px 1fr; border-bottom: 1px solid var(--border); }
+  .concept-row:last-child { border-bottom: none; }
+  .concept-row:hover { background: var(--bg3); }
+  .concept-label { padding: 10px 14px; font-weight: 600; font-size: 12px; border-right: 1px solid var(--border); display: flex; align-items: flex-start; }
+  .concept-desc { padding: 10px 14px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .concept-desc b { color: var(--text); }
+  .concept-desc code { background: var(--bg3); padding: 1px 5px; border-radius: 3px; font-size: 11px; color: var(--accent4); font-family: monospace; }
+  @media(max-width:600px){ .concept-row { grid-template-columns: 1fr; } .concept-label { border-right: none; border-bottom: 1px solid var(--border); } }
+
+  .speaker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .speaker-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-size: 12px; }
+  .speaker-card .name { font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .speaker-card .org { color: var(--muted); font-size: 11px; }
+
+  .comparison { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .comparison th { background: var(--bg3); color: var(--muted); font-weight: 600; text-align: left; padding: 10px 14px; border-bottom: 2px solid var(--border); font-size: 11px; text-transform: uppercase; }
+  .comparison td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .comparison tr:hover td { background: var(--bg3); }
+
+  .divider { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 24px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="font-size:24px">🎓</div>
+  <h1>Stanford Free AI Courses on YouTube</h1>
+  <span class="badge badge-free">100% FREE</span>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="cs229">📐 CS229 · Machine Learning</div>
+  <div class="tab" data-tab="cs230">🔥 CS230 · Deep Learning</div>
+  <div class="tab" data-tab="cs25">🤖 CS25 · Transformers United</div>
+  <div class="tab" data-tab="cme295">🧠 CME295 · Transformers & LLMs</div>
+  <div class="tab" data-tab="compare">⚖️ Compare All</div>
+</div>
+
+<!-- ==================== CS229 ==================== -->
+<div class="panel active" id="panel-cs229">
+  <div class="course-hero">
+    <div class="course-icon" style="background:#0d1f3c;">📐</div>
+    <div>
+      <h2 style="color:var(--cs229)">CS229: Machine Learning</h2>
+      <p>The legendary Stanford ML course originally taught by Andrew Ng. A rigorous, mathematically-grounded introduction to machine learning covering theory, algorithms, and applications. Autumn 2018 version is fully available on YouTube.</p>
+      <div class="meta-pills">
+        <span class="pill" style="color:var(--cs229);border-color:#58a6ff40">Graduate Level</span>
+        <span class="pill" style="color:var(--accent2);border-color:#3fb95040">~20 Lectures</span>
+        <span class="pill" style="color:var(--accent4);border-color:#d2a8ff40">Andrew Ng</span>
+        <span class="pill" style="color:var(--accent5);border-color:#ffa65740">YouTube Playlist</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <b>YouTube:</b> <a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU" style="color:var(--cs229)" target="_blank">CS229 Autumn 2018 Playlist ↗</a> &nbsp;|&nbsp; Also: <a href="https://www.youtube.com/playlist?list=PLoROMvodv4rNH7qL6-efu_q2_bPuy0adh" style="color:var(--cs229)" target="_blank">Summer 2019 ↗</a> &nbsp;|&nbsp; <b>Lecture notes:</b> cs229.stanford.edu (freely downloadable PDFs)
+  </div>
+
+  <div class="grid2">
+    <div class="card no-mb">
+      <h3 style="color:var(--cs229)">Prerequisites</h3>
+      <div class="prereq-item"><div class="dot" style="background:var(--cs229)"></div>Python/NumPy programming (CS106A/B level)</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--cs229)"></div>Probability theory (CS109 / MATH151 level)</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--cs229)"></div>Multivariable calculus (MATH51/CS205L)</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--cs229)"></div>Linear algebra (matrix ops, eigenvalues)</div>
+    </div>
+    <div class="card no-mb">
+      <h3 style="color:var(--cs229)">Course Format</h3>
+      <div class="prereq-item"><div class="dot" style="background:var(--accent2)"></div>4 units, graduate credit</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--accent2)"></div>Problem sets + final project</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--accent2)"></div>Lecture notes freely available (no textbook)</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--accent2)"></div>Heavy math derivations + proofs</div>
+    </div>
+  </div>
+
+  <div class="divider">📚 Topic-by-Topic Deep Dive</div>
+
+  <!-- Supervised Learning -->
+  <div class="concept-section">
+    <h3 style="background:#0d1f3c;color:var(--cs229)">🎯 Supervised Learning</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs229)">Linear Regression & Gradient Descent</div>
+        <div class="concept-desc">The foundation of all ML. You model output as a linear function of inputs: <code>h(x) = θᵀx</code>. The <b>cost function</b> (mean squared error) measures how wrong your model is. <b>Gradient descent</b> iteratively nudges parameters θ downhill — batch GD uses all examples, stochastic GD uses one at a time (noisier but faster). The <b>Normal Equation</b> <code>θ = (XᵀX)⁻¹Xᵀy</code> gives the exact solution analytically — but breaks for large datasets. <b>MLE</b> (Maximum Likelihood Estimation) shows why squared error is the right loss under Gaussian noise assumptions.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs229)">Logistic Regression & Classification</div>
+        <div class="concept-desc">For binary labels, squash the linear output through a <b>sigmoid</b>: <code>σ(z) = 1/(1+e⁻ᶻ)</code> to get probabilities. The loss becomes <b>cross-entropy</b> (log-loss) — derived from MLE under Bernoulli distribution. <b>Newton's method</b> uses second-order curvature (Hessian) to converge in far fewer steps than GD. The <b>Perceptron</b> is a stripped-down version that only updates on mistakes — historically important as the first learning algorithm. Decision boundary is where <code>θᵀx = 0</code>.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs229)">Generative Models (GDA, Naive Bayes)</div>
+        <div class="concept-desc"><b>Discriminative</b> models (logistic regression) learn P(y|x) directly. <b>Generative</b> models learn P(x|y) and P(y), then use Bayes' rule. <b>Gaussian Discriminant Analysis (GDA)</b> models each class as a multivariate Gaussian — fast but assumes Gaussian features. <b>Naive Bayes</b> assumes feature independence given the label — surprisingly effective for text (bag-of-words). <b>Exponential Family</b> unifies Gaussian, Bernoulli, Poisson, etc. under one framework, enabling <b>Generalized Linear Models (GLMs)</b> — a single recipe for any output distribution.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs229)">Support Vector Machines (SVMs)</div>
+        <div class="concept-desc">SVMs find the <b>maximum margin hyperplane</b> — the decision boundary farthest from both classes. The key insight: only the nearest points (<b>support vectors</b>) determine the boundary. The <b>dual formulation</b> rewrites optimization in terms of dot products, enabling the <b>kernel trick</b>: replace <code>xᵀz</code> with <code>K(x,z)</code> to implicitly map to infinite-dimensional spaces (RBF, polynomial kernels) without computing the mapping. <b>Soft-margin SVM</b> adds slack variables for non-separable data. The <b>SMO algorithm</b> efficiently solves the quadratic program.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs229)">Neural Networks & Backprop</div>
+        <div class="concept-desc">Stack of linear transformations + nonlinear activations (sigmoid, ReLU, tanh). <b>Forward pass</b>: compute activations layer by layer. <b>Backward pass</b>: apply chain rule recursively to compute gradients — <code>∂L/∂W = ∂L/∂a · ∂a/∂z · ∂z/∂W</code>. CS229 treats NNs as universal function approximators — the depth allows composing simple functions into complex ones. Key insight: a single hidden layer can approximate any continuous function (universal approximation theorem), but deep networks are far more parameter-efficient.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Learning Theory -->
+  <div class="concept-section">
+    <h3 style="background:#1a1a0d;color:var(--accent5)">📊 Learning Theory</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--accent5)">Bias / Variance Tradeoff</div>
+        <div class="concept-desc"><b>Bias</b>: error from wrong assumptions (underfit — model too simple). <b>Variance</b>: error from sensitivity to training data (overfit — model too complex). The tradeoff: increasing model capacity reduces bias but increases variance. Diagnosed by comparing train vs. validation error. Solutions: regularization (L1/L2), more data, dropout, early stopping. The <b>double descent</b> phenomenon (modern observation) shows that very large models can escape the variance trap — relevant for understanding why LLMs generalize despite billions of parameters.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--accent5)">VC Dimension & PAC Learning</div>
+        <div class="concept-desc"><b>VC dimension</b> measures a hypothesis class's expressive power — the largest set of points it can shatter (classify every possible labeling). A linear classifier in d dimensions has VC dim = d+1. <b>PAC (Probably Approximately Correct)</b> learning: with enough training samples, your model will generalize with high probability. <b>Uniform convergence</b>: the gap between training and test error shrinks as <code>O(√(d/m))</code> where d = VC dim, m = samples. This gives principled bounds on how much data you need — the mathematical backbone of generalization theory.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsupervised Learning -->
+  <div class="concept-section">
+    <h3 style="background:#0d2a1f;color:var(--accent2)">🔍 Unsupervised Learning</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--accent2)">k-Means Clustering</div>
+        <div class="concept-desc">Partition n points into k clusters by alternating two steps: (1) assign each point to its nearest centroid, (2) recompute centroids as cluster means. Converges to a local minimum of the within-cluster sum of squares. Key issues: sensitive to initialization (use <b>k-means++</b>), must choose k in advance (use elbow method or silhouette score), assumes spherical clusters. Underlying objective is equivalent to minimizing distortion. CS229 connects k-means to the EM algorithm — k-means is EM with hard assignments.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--accent2)">EM Algorithm</div>
+        <div class="concept-desc">Fits models with <b>latent (hidden) variables</b> — e.g., Gaussian Mixture Models where cluster identity is unobserved. Two steps: <b>E-step</b> (Expectation) computes soft assignments — probability each point belongs to each cluster. <b>M-step</b> (Maximization) re-fits parameters given those soft assignments. Guaranteed to converge (each step increases log-likelihood), but only to a local maximum. The mathematical engine behind many powerful models: HMMs, variational autoencoders, and even EM-style reasoning in LLMs.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--accent2)">PCA & Dimensionality Reduction</div>
+        <div class="concept-desc"><b>Principal Component Analysis</b> finds the directions of maximum variance. Compute the covariance matrix, eigendecompose it, keep the top-k eigenvectors as your new basis. Data projected onto these axes loses the least information. Applications: visualization (2D/3D), noise reduction, feature compression before downstream ML. <b>ICA (Independent Component Analysis)</b> solves the <b>blind source separation</b> problem — given mixed signals (cocktail party problem), recover independent sources. CS229 covers the Maximum Likelihood derivation and the FastICA algorithm.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RL -->
+  <div class="concept-section">
+    <h3 style="background:#1a0a1a;color:var(--accent4)">🎮 Reinforcement Learning & Control</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--accent4)">MDPs & Value Iteration</div>
+        <div class="concept-desc">A <b>Markov Decision Process</b> (MDP) formalizes sequential decision making: states S, actions A, transition probabilities P(s'|s,a), reward R(s,a), discount factor γ. Goal: find policy π(s)→a maximizing expected cumulative reward. <b>Value function</b> V(s) = expected future reward from state s. <b>Bellman equation</b>: V(s) = max_a[R(s,a) + γΣP(s'|s,a)V(s')]. <b>Value iteration</b>: repeatedly apply Bellman update until convergence. <b>Policy iteration</b>: alternates between evaluating current policy and greedily improving it — often converges faster.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--accent4)">Q-Learning & LQR</div>
+        <div class="concept-desc"><b>Q-learning</b> learns Q(s,a) — value of taking action a in state s — directly from experience without a model of the environment (model-free). Update rule: <code>Q(s,a) ← Q(s,a) + α[r + γ max Q(s',a') - Q(s,a)]</code>. The precursor to DQN and modern deep RL. <b>Linear Quadratic Regulator (LQR)</b> covers continuous-state control: given linear dynamics and quadratic cost, the optimal policy is linear — solvable analytically via the Riccati equation. Foundation for robotics and control systems.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CS230 ==================== -->
+<div class="panel" id="panel-cs230">
+  <div class="course-hero">
+    <div class="course-icon" style="background:#2a1a0d;">🔥</div>
+    <div>
+      <h2 style="color:var(--cs230)">CS230: Deep Learning</h2>
+      <p>Andrew Ng & Kian Katanforoosh's hands-on deep learning course. Builds on CS229 to cover neural network architectures, CNNs, RNNs, and practical project-cycle skills. Tightly integrated with the DeepLearning.AI specialization on Coursera. Autumn 2018 lectures on YouTube; Fall 2025 running on campus.</p>
+      <div class="meta-pills">
+        <span class="pill" style="color:var(--cs230);border-color:#ffa65740">Graduate Level</span>
+        <span class="pill" style="color:var(--accent2);border-color:#3fb95040">10 Lectures + Project</span>
+        <span class="pill" style="color:var(--accent4);border-color:#d2a8ff40">Andrew Ng + Kian K.</span>
+        <span class="pill" style="color:var(--accent1);border-color:#58a6ff40">YouTube + Coursera</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <b>YouTube:</b> <a href="https://www.youtube.com/playlist?list=PLoROMvodv4rOABXSygHTsbvUz4G_YQhOb" style="color:var(--cs230)" target="_blank">CS230 Autumn 2018 Playlist ↗</a> &nbsp;|&nbsp;
+    <b>Syllabus:</b> <a href="https://cs230.stanford.edu/syllabus/" style="color:var(--cs230)" target="_blank">cs230.stanford.edu ↗</a> &nbsp;|&nbsp;
+    <b>Coursera:</b> DeepLearning.AI specialization (C1–C5) — free to audit
+  </div>
+
+  <div class="grid2">
+    <div class="card no-mb">
+      <h3 style="color:var(--cs230)">Prerequisites</h3>
+      <div class="prereq-item"><div class="dot" style="background:var(--cs230)"></div>CS229 or equivalent ML background</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--cs230)"></div>Python + NumPy programming</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--cs230)"></div>Linear algebra & calculus</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--cs230)"></div>Basic probability & statistics</div>
+    </div>
+    <div class="card no-mb">
+      <h3 style="color:var(--cs230)">Course Format</h3>
+      <div class="prereq-item"><div class="dot" style="background:var(--accent2)"></div>Weekly in-class lecture (Tuesdays)</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--accent2)"></div>Coursera video modules + quizzes + programming assignments</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--accent2)"></div>Midterm exam</div>
+      <div class="prereq-item"><div class="dot" style="background:var(--accent2)"></div>Final project (proposal → milestone → report)</div>
+    </div>
+  </div>
+
+  <div class="divider">📚 Topic-by-Topic Deep Dive</div>
+
+  <!-- NN Foundations -->
+  <div class="concept-section">
+    <h3 style="background:#2a1a0d;color:var(--cs230)">🧱 Neural Network Foundations (C1)</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">Logistic Regression as a NN</div>
+        <div class="concept-desc">CS230 starts by reframing logistic regression as a single-neuron network — same math, different mental model. A <b>neuron</b> computes <code>a = σ(wᵀx + b)</code>. Stacking neurons into layers creates a <b>network</b>. This perspective makes backprop intuitive: gradients flow backward through the same graph that activations flowed forward through. Also establishes the vectorized notation used throughout: <code>Z = WX + b</code> operates on entire batches at once via matrix multiplication, making GPU acceleration natural.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">Shallow vs. Deep Networks</div>
+        <div class="concept-desc">A <b>shallow network</b> (1 hidden layer) is a universal approximator — but may need exponentially many neurons. <b>Deep networks</b> (many layers) compose simple functions hierarchically — early layers detect edges, middle layers detect shapes, later layers detect objects. This is the core argument for depth over width. CS230 covers why <b>ReLU</b> (<code>max(0,z)</code>) dominates over sigmoid/tanh: no vanishing gradient for positive activations, sparse activations, computationally cheap. Also covers <b>He initialization</b> (for ReLU) and <b>Xavier initialization</b> (for tanh) to prevent activations from dying or exploding at the start.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optimization -->
+  <div class="concept-section">
+    <h3 style="background:#2a1a0d;color:var(--cs230)">⚙️ Regularization, Optimization & BatchNorm (C2)</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">Dropout & L2 Regularization</div>
+        <div class="concept-desc"><b>L2 (weight decay)</b> adds <code>λ‖W‖²</code> to the loss, penalizing large weights and preventing over-reliance on any single feature. <b>Dropout</b> randomly zeroes activations during training (keep probability p, e.g. 0.8). At test time, scale by p. Effect: forces the network to learn redundant representations — no neuron can rely on any other. Equivalent to training an ensemble of 2ⁿ subnetworks. CS230 also covers <b>data augmentation</b> (flips, crops, color jitter) as implicit regularization — especially critical for vision tasks where labeled data is expensive.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">Adam, Momentum, RMSProp</div>
+        <div class="concept-desc"><b>Momentum</b> accumulates a velocity vector in directions of persistent gradient — smooths oscillations, accelerates convergence. <b>RMSProp</b> divides gradients by a running average of their magnitude — adapts learning rate per parameter, good for non-stationary objectives. <b>Adam</b> = Momentum + RMSProp: maintains both first moment (mean gradient) and second moment (uncentered variance). With bias correction for early training. Update: <code>θ ← θ - α * m̂/(√v̂ + ε)</code>. Default choice for most DL tasks. CS230 covers learning rate schedules (decay, cosine annealing) and gradient clipping for RNNs.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">Batch Normalization</div>
+        <div class="concept-desc">One of the most impactful tricks in deep learning. Normalizes each layer's activations to zero mean, unit variance — then applies learned scale (γ) and shift (β). Benefits: (1) reduces internal covariate shift — layers don't need to adapt to changing distributions, (2) acts as regularizer, often replacing dropout, (3) allows much higher learning rates, (4) reduces sensitivity to initialization. Applied before or after activation (debate ongoing). At test time, uses running statistics computed during training. CS230 covers LayerNorm (used in Transformers) as a variant that normalizes across features rather than batch dimension.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CNN -->
+  <div class="concept-section">
+    <h3 style="background:#2a1a0d;color:var(--cs230)">👁️ Convolutional Neural Networks (C4)</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">Conv Layers & Pooling</div>
+        <div class="concept-desc">A convolutional layer slides a small filter (e.g. 3×3) across the input, computing dot products — detecting local patterns like edges. Key parameters: <b>filter size</b>, <b>stride</b> (step size), <b>padding</b> (keep spatial size). Multiple filters → multiple feature maps. <b>Max pooling</b> takes the max over a spatial region — provides translation invariance and reduces spatial resolution. A CNN is a composition: Conv → ReLU → Pool → repeat. Total parameters = (filter_h × filter_w × channels_in + 1) × channels_out — far fewer than fully connected layers for images.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">ResNet, VGG, Inception</div>
+        <div class="concept-desc"><b>VGG</b>: very deep (16–19 layers), all 3×3 convolutions — showed depth matters. <b>Inception</b>: uses parallel branches with 1×1, 3×3, 5×5 filters — captures multi-scale features efficiently. <b>ResNet</b>: the key insight — add <b>skip connections</b>: <code>output = F(x) + x</code>. Allows gradients to flow directly back without vanishing, enabling 50–152+ layer networks. Trained on ImageNet, these weights are freely available — <b>transfer learning</b> means you take these weights and fine-tune on your task with far less data. CS230 covers when and how to freeze layers vs. fine-tune all.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">YOLO & Object Detection</div>
+        <div class="concept-desc"><b>YOLO (You Only Look Once)</b> divides the image into an S×S grid. Each cell predicts B bounding boxes + confidence + C class probabilities — all in one forward pass. Output tensor: S×S×(B×5 + C). Loss = localization + confidence + classification. Uses <b>non-max suppression</b> to remove duplicate detections. Much faster than two-stage detectors (R-CNN family). CS230 also covers <b>anchor boxes</b> — predefined box shapes the model refines — and <b>IoU (Intersection over Union)</b> as the detection quality metric.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">Face Recognition & Neural Style Transfer</div>
+        <div class="concept-desc"><b>Face recognition</b> as a one-shot learning problem: given one photo per person, recognize them. Solution: train a Siamese network to learn an <b>embedding space</b> where same-person photos are close (FaceNet, DeepFace). Uses <b>triplet loss</b>: minimize distance between anchor and positive, maximize distance to negative. <b>Neural Style Transfer</b>: separate content (layer activations) from style (Gram matrix of activations across channels). Minimize a combined loss to transfer texture from a painting to a photo. Introduced the idea that deep network activations encode semantic information — foundational for generative models.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RNNs -->
+  <div class="concept-section">
+    <h3 style="background:#2a1a0d;color:var(--cs230)">🔄 Sequence Models: RNN, LSTM, GRU (C5)</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">RNNs & Vanishing Gradients</div>
+        <div class="concept-desc">A <b>Recurrent Neural Network</b> processes sequences by maintaining a hidden state: <code>hₜ = tanh(Wₕhₜ₋₁ + Wₓxₜ + b)</code>. The same weights are applied at every timestep (weight sharing in time). Problem: <b>vanishing gradients</b> — backpropagating through hundreds of timesteps multiplies small numbers together, making early gradients disappear. RNNs "forget" long-range dependencies. <b>Exploding gradients</b> are handled by gradient clipping. This fundamental limitation motivated LSTM.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">LSTM & GRU</div>
+        <div class="concept-desc"><b>LSTM (Long Short-Term Memory)</b> adds a separate <b>cell state</b> Cₜ — a "conveyor belt" that carries information across time with minimal modification. Three gates: <b>forget gate</b> (what to erase), <b>input gate</b> (what to write), <b>output gate</b> (what to expose as hidden state). Gates are sigmoid-activated — output 0 (block) to 1 (pass). The additive update to cell state prevents gradient vanishing. <b>GRU (Gated Recurrent Unit)</b> simplifies to two gates (reset and update) — fewer parameters, often comparable performance. Both are precursors to the Transformer's attention mechanism.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">Word Embeddings & Seq2Seq</div>
+        <div class="concept-desc"><b>Word2Vec</b> (Skip-gram, CBOW) learns dense word vectors by predicting context words — "you shall know a word by the company it keeps." Captures semantic analogies: king - man + woman ≈ queen. <b>GloVe</b> uses co-occurrence statistics instead of prediction. <b>Seq2Seq</b> architecture: encoder RNN reads input → final hidden state (context vector) → decoder RNN generates output word by word. Used for translation, summarization, QA. The bottleneck: all information must pass through a fixed-size context vector — solved by the <b>attention mechanism</b>, which lets the decoder look at all encoder states.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ML Strategy -->
+  <div class="concept-section">
+    <h3 style="background:#2a1a0d;color:var(--cs230)">🗺️ ML Strategy & Project Lifecycle (C3)</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">Error Analysis & Data Strategy</div>
+        <div class="concept-desc">Ng's practical wisdom. <b>Orthogonal debugging</b>: identify whether your model has a bias problem (high train error) or variance problem (high dev error) before taking action — solutions are different. <b>Avoidable bias</b>: gap between Bayes error and train error. <b>Variance</b>: gap between train and dev error. <b>Dev/test set distribution</b> must match production — a common but costly mistake. <b>Error analysis</b>: manually inspect 100 mislabeled dev examples, categorize mistakes, prioritize the largest error buckets. More valuable than premature architectural changes.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs230)">Transfer Learning & Multi-task Learning</div>
+        <div class="concept-desc"><b>Transfer learning</b>: take a model pretrained on task A (e.g. ImageNet), replace the output layer, fine-tune on task B (e.g. medical imaging). Works when A and B share low-level features. Rules: (1) enough data for A, (2) A's input type matches B's, (3) low-level features are transferable. <b>Multi-task learning</b>: train a single model on multiple tasks simultaneously — shared representations often improve each task (especially when tasks are related and individual datasets are small). Used in autonomous driving (detect cars, pedestrians, signs together). <b>End-to-end learning</b>: replace multi-stage pipelines with a single network trained on raw inputs.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CS25 ==================== -->
+<div class="panel" id="panel-cs25">
+  <div class="course-hero">
+    <div class="course-icon" style="background:#0d2a1a;">🤖</div>
+    <div>
+      <h2 style="color:var(--cs25)">CS25: Transformers United (V6 — Spring 2026)</h2>
+      <p>Stanford's hottest seminar series. Each week top researchers — Karpathy, Hinton, Vaswani and others — discuss the latest Transformer breakthroughs. Now in its 6th iteration. Millions of YouTube views. Open to anyone, no signup required.</p>
+      <div class="meta-pills">
+        <span class="pill" style="color:var(--cs25);border-color:#3fb95040">Seminar / No Homework</span>
+        <span class="pill" style="color:var(--accent4);border-color:#d2a8ff40">Guest Speaker Series</span>
+        <span class="pill" style="color:var(--accent1);border-color:#58a6ff40">Open to Public</span>
+        <span class="pill" style="color:var(--accent5);border-color:#ffa65740">Live Zoom + YouTube</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <b>YouTube:</b> <a href="https://www.youtube.com/playlist?list=PLoROMvodv4rNiJRchCzutFw5ItR_Z27CM" style="color:var(--cs25)" target="_blank">CS25 Full Playlist ↗</a> &nbsp;|&nbsp; <b>Discord:</b> 5000+ members &nbsp;|&nbsp; <b>Website:</b> <a href="https://web.stanford.edu/class/cs25/" style="color:var(--cs25)" target="_blank">web.stanford.edu/class/cs25 ↗</a> &nbsp;|&nbsp; Thursdays 4:30pm PDT, Skilling Auditorium + Zoom
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="color:var(--cs25);margin-bottom:10px">Notable Speakers (across versions)</h3>
+    <div class="speaker-grid">
+      <div class="speaker-card"><div class="name">Andrej Karpathy</div><div class="org">Former OpenAI / Tesla AI</div></div>
+      <div class="speaker-card"><div class="name">Geoffrey Hinton</div><div class="org">U Toronto / Google Brain</div></div>
+      <div class="speaker-card"><div class="name">Ashish Vaswani</div><div class="org">"Attention Is All You Need"</div></div>
+      <div class="speaker-card"><div class="name">Jim Fan</div><div class="org">NVIDIA Research</div></div>
+      <div class="speaker-card"><div class="name">Noam Shazeer</div><div class="org">Google / Character.AI</div></div>
+      <div class="speaker-card"><div class="name">Researchers from</div><div class="org">OpenAI, Anthropic, Google, Meta, NVIDIA</div></div>
+    </div>
+  </div>
+
+  <div class="divider">📚 Topic-by-Topic Deep Dive</div>
+
+  <div class="concept-section">
+    <h3 style="background:#0d2a1a;color:var(--cs25)">🏗️ Transformer Architecture Foundations</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs25)">Self-Attention Mechanism</div>
+        <div class="concept-desc">The core innovation of the 2017 paper "Attention Is All You Need." Each token attends to every other token: compute <b>Query</b>, <b>Key</b>, <b>Value</b> vectors per token via linear projections. Attention score = softmax(QKᵀ / √dₖ) × V. The √dₖ scaling prevents softmax saturation. <b>Why it's powerful</b>: constant path length between any two positions (vs. O(n) for RNNs) — long-range dependencies are as easy as short-range. Every token "sees" the entire context in one layer. CS25's first lecture traces the evolution from RNNs → attention-augmented RNNs → full Transformer.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs25)">Multi-Head Attention</div>
+        <div class="concept-desc">Run h attention heads in parallel with different Q, K, V projections — each head learns different relationship types (syntactic, semantic, coreference, positional). Concatenate outputs and project. This gives the model capacity to jointly attend to information from different representation subspaces. CS25 discusses how attention heads specialize — some track subject-verb agreement, others track entity coreference. The <b>encoder-decoder</b> architecture adds <b>cross-attention</b> — decoder queries attend to encoder keys/values, implementing the "read source while generating translation" behavior of Seq2Seq.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs25)">Positional Encodings</div>
+        <div class="concept-desc">Self-attention is permutation-invariant — "the cat ate the fish" and "the fish ate the cat" have the same attention scores without positional information. Solution: add <b>positional encodings</b> to token embeddings. Original Transformer uses sinusoidal encodings: <code>PE(pos, 2i) = sin(pos/10000^(2i/d))</code>. Learned absolute positions work similarly. <b>RoPE (Rotary Position Embedding)</b>, used in LLaMA/GPT-NeoX, encodes position by rotating Q and K vectors — relative positions are naturally captured. CS25 covers how RoPE enables extrapolation to longer sequences than seen during training.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept-section">
+    <h3 style="background:#0d2a1a;color:var(--cs25)">🌐 Transformers Across Domains</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs25)">Vision Transformers (ViT)</div>
+        <div class="concept-desc">Dosovitskiy et al. (2020): split image into 16×16 patches, flatten each into a vector, treat patches as tokens. Add a [CLS] token for classification. Apply standard Transformer encoder. Result: matches or beats CNNs on ImageNet with enough data. Key insight: convolution's inductive biases (locality, translation invariance) aren't necessary — given enough data, attention learns them. <b>DINO</b> (self-supervised ViT) produces emergent segmentation in attention maps without any mask supervision — the model learns object boundaries from predicting masked patches. CS25 covers Sora, DALL-E, and Stable Diffusion as downstream applications.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs25)">Biology: AlphaFold & Protein Transformers</div>
+        <div class="concept-desc">DeepMind's AlphaFold2 solved the 50-year protein folding problem: predict 3D structure from amino acid sequence. Architecture: an <b>Evoformer</b> — a Transformer operating on multiple sequence alignments (MSAs) and pairwise residue distances jointly. The attention mechanism naturally handles the combinatorial interactions between residues. CS25 features researchers explaining how Transformer pretraining on protein databases (ESM-2, ESMFold) provides zero-shot structure prediction without MSAs. Generalized to <b>protein language models</b> that generate novel proteins with desired properties — a new paradigm for drug discovery.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs25)">Decision Transformers & Robotics</div>
+        <div class="concept-desc"><b>Decision Transformer</b> (Chen et al. 2021): reframe reinforcement learning as sequence modeling. Input: (return-to-go, state, action) triples. At inference, condition on a high desired return — the Transformer autoregressively generates actions to achieve it. No Bellman equations, no policy gradients — just next-token prediction. CS25 covers <b>Gato</b> (DeepMind's generalist agent) and <b>RT-2</b> (Google's robot transformer) — models trained on internet text/images that can directly output robot actions, demonstrating that large-scale pretraining transfers to physical manipulation tasks.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept-section">
+    <h3 style="background:#0d2a1a;color:var(--cs25)">⚡ Architecture Frontiers (V5/V6 — 2025/2026)</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs25)">Mixture of Experts (MoE)</div>
+        <div class="concept-desc">Scale model capacity without proportionally scaling compute. Instead of every token passing through all FFN parameters, a <b>router</b> selects top-k expert FFN layers per token. GPT-4, Mixtral, Gemini 1.5 all use MoE. <b>Sparse activation</b>: only 2 of 8 experts activate per token — model has 8x the parameters but 2x the FLOPs. Challenges: load balancing (router must distribute tokens evenly across experts), expert collapse (router ignores most experts). CS25 covers Mixtral 8×7B as an accessible example and discusses token-choice vs. expert-choice routing strategies.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs25)">SSMs vs. Transformers (Mamba)</div>
+        <div class="concept-desc"><b>State Space Models (SSMs)</b> like Mamba offer an alternative to attention for long sequences. Attention is O(n²) in sequence length — 1M token context is expensive. SSMs maintain a compact hidden state that's updated linearly — O(n) inference. <b>Mamba</b> makes SSM parameters input-dependent (selective SSM), achieving competitive performance to Transformers on language. CS25's V6 (April 2026) features a lecture on "Tradeoffs of State Space Models and Transformers" — covering when SSMs win (very long sequences, streaming inference) vs. when attention wins (in-context learning, associative recall).</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cs25)">Serving Transformers at Scale (V6)</div>
+        <div class="concept-desc">The May 2026 CS25 V6 lecture covers production deployment lessons. Key techniques: <b>KV cache</b> — store past key/value tensors to avoid recomputing them; enables autoregressive generation without O(n²) recomputation per step. <b>Continuous batching</b> — interleave multiple user requests in the same forward pass, maximizing GPU utilization. <b>Speculative decoding</b> — use a small draft model to propose multiple tokens, verify with large model in parallel — 2-3x speedup. <b>Flash Attention</b> — IO-aware exact attention that reduces memory reads via tiling, enabling longer contexts with same hardware.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CME295 ==================== -->
+<div class="panel" id="panel-cme295">
+  <div class="course-hero">
+    <div class="course-icon" style="background:#2a0d0d;">🧠</div>
+    <div>
+      <h2 style="color:var(--cme295)">CME295: Transformers & Large Language Models</h2>
+      <p>A deep technical course (Fall 2025) covering the full LLM stack — from transformer internals to training, fine-tuning, reasoning, agents, and evaluation. 9 lectures, all on YouTube. Ideal for practitioners who want hands-on LLM depth.</p>
+      <div class="meta-pills">
+        <span class="pill" style="color:var(--cme295);border-color:#f7816640">Graduate / 2 Units</span>
+        <span class="pill" style="color:var(--accent2);border-color:#3fb95040">9 Lectures × ~1h 50m</span>
+        <span class="pill" style="color:var(--accent4);border-color:#d2a8ff40">Midterm + Final</span>
+        <span class="pill" style="color:var(--accent1);border-color:#58a6ff40">Slides + Videos Free</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <b>YouTube Playlist:</b> <a href="https://www.youtube.com/playlist?list=PLoROMvodv4rOCXd21gf0CF4xr35yINeOy" style="color:var(--cme295)" target="_blank">CME295 Fall 2025 ↗</a> &nbsp;|&nbsp; <b>Slides + Cheatsheet:</b> <a href="https://cme295.stanford.edu/syllabus/" style="color:var(--cme295)" target="_blank">cme295.stanford.edu ↗</a>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="color:var(--cme295);margin-bottom:12px">Syllabus At a Glance</h3>
+    <table class="syllabus-table">
+      <thead><tr><th>Lec</th><th>Title</th><th>Video</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--cme295);font-weight:700">L1</td><td>Transformer Architecture</td><td><a href="https://www.youtube.com/watch?v=Ub3GoFaUcds" class="yt-link" target="_blank">▶ 1:41</a></td></tr>
+        <tr><td style="color:var(--cme295);font-weight:700">L2</td><td>Transformer-based Models & Tricks</td><td><a href="https://www.youtube.com/watch?v=yT84Y5zCnaA" class="yt-link" target="_blank">▶ 1:47</a></td></tr>
+        <tr><td style="color:var(--cme295);font-weight:700">L3</td><td>Large Language Models</td><td><a href="https://www.youtube.com/watch?v=Q5baLehv5So" class="yt-link" target="_blank">▶ 1:48</a></td></tr>
+        <tr><td style="color:var(--cme295);font-weight:700">L4</td><td>LLM Training</td><td><a href="https://www.youtube.com/watch?v=VlA_jt_3Qc4" class="yt-link" target="_blank">▶ 1:47</a></td></tr>
+        <tr><td style="color:var(--cme295);font-weight:700">L5</td><td>LLM Tuning (Preference / RLHF)</td><td><a href="https://www.youtube.com/watch?v=PmW_TMQ3l0I" class="yt-link" target="_blank">▶ 1:47</a></td></tr>
+        <tr><td style="color:var(--cme295);font-weight:700">L6</td><td>LLM Reasoning</td><td><a href="https://www.youtube.com/watch?v=k5Fh-UgTuCo" class="yt-link" target="_blank">▶ 1:47</a></td></tr>
+        <tr><td style="color:var(--cme295);font-weight:700">L7</td><td>Agentic LLMs</td><td><a href="https://www.youtube.com/watch?v=h-7S6HNq0Vg" class="yt-link" target="_blank">▶ 1:49</a></td></tr>
+        <tr><td style="color:var(--cme295);font-weight:700">L8</td><td>LLM Evaluation</td><td><a href="https://www.youtube.com/watch?v=8fNP4N46RRo" class="yt-link" target="_blank">▶ 1:49</a></td></tr>
+        <tr><td style="color:var(--cme295);font-weight:700">L9</td><td>Current Trends</td><td><a href="https://www.youtube.com/watch?v=Q86qzJ1K1Ss" class="yt-link" target="_blank">▶ 1:51</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="divider">📚 Topic-by-Topic Deep Dive</div>
+
+  <div class="concept-section">
+    <h3 style="background:#2a0d0d;color:var(--cme295)">L1–L2 · Transformer Architecture & Tricks</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">Tokenization & Embeddings</div>
+        <div class="concept-desc">Before any neural computation, text must become numbers. <b>BPE (Byte-Pair Encoding)</b> — used by GPT — iteratively merges the most frequent character pairs. "playing" → ["play", "ing"]. Vocabulary size ~50k balances coverage vs. sequence length. <b>SentencePiece</b> (used by LLaMA) operates on raw bytes, handling any language/script. Token embeddings are learned vectors in ℝ^d (typically d=512–4096) that get added to positional encodings. CME295 L1 also covers why tokenization artifacts cause model failures: "9.11 > 9.9?" fails because numbers are split into arbitrary subwords rather than parsed numerically.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">MHA, MQA, GQA</div>
+        <div class="concept-desc"><b>Multi-Head Attention (MHA)</b>: h heads, each with separate Q, K, V projections — h×dₖ parameters. At inference, the KV cache stores K and V tensors for all past tokens — grows as O(n × h × dₖ). For 100k token context, this is gigabytes of memory per request. <b>Multi-Query Attention (MQA)</b>: all heads share a single K, V — drastically reduces KV cache, faster decoding. <b>Grouped Query Attention (GQA)</b>: g groups of heads share K/V — compromise between MHA quality and MQA efficiency. LLaMA 2/3, Mistral, and Gemma all use GQA. CME295 shows how this choice directly impacts serving throughput.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">RoPE & Attention Approximation</div>
+        <div class="concept-desc"><b>RoPE</b> rotates Q and K vectors by angles proportional to position — dot product then naturally encodes relative distance. Allows extrapolation to longer sequences via <b>RoPE scaling</b> (YaRN, LongRoPE). <b>Attention approximation</b>: standard attention is O(n²) — for n=100k, this is 10 billion operations per layer. Solutions: <b>FlashAttention</b> (exact but IO-efficient via tiling — no quadratic memory), <b>sliding window attention</b> (each token attends to only w nearest neighbors), <b>linear attention</b> (kernel trick to avoid explicit softmax matrix). CME295 connects these to practical context length limits of GPT-4, Claude, Gemini.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept-section">
+    <h3 style="background:#2a0d0d;color:var(--cme295)">L3 · Large Language Models — Architecture & Prompting</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">LLM Architecture (Decoder-only)</div>
+        <div class="concept-desc">Modern LLMs (GPT, LLaMA, Mistral, Claude) are <b>decoder-only</b> Transformers. Each token attends only to past tokens (<b>causal/autoregressive</b> attention via masking). Architecture: token embedding → N × (LayerNorm → causal self-attention → LayerNorm → FFN) → LM head. FFN is typically 4× wider than attention dimension (often using SwiGLU activation). Training objective: <b>next token prediction</b> — cross-entropy loss over vocabulary. Despite simplicity, this objective trained at scale produces emergent capabilities. CME295 compares encoder-only (BERT — bidirectional), encoder-decoder (T5), and decoder-only (GPT) tradeoffs.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">Sampling & Temperature</div>
+        <div class="concept-desc">LLMs output a probability distribution over the vocabulary. <b>Greedy decoding</b>: always pick the highest probability token — deterministic but repetitive. <b>Temperature</b> (T): divide logits by T before softmax. T&lt;1 → sharper distribution (more deterministic), T&gt;1 → flatter (more random). <b>Top-k sampling</b>: sample only from top k tokens. <b>Top-p (nucleus) sampling</b>: sample from the smallest set of tokens whose cumulative probability ≥ p. <b>Beam search</b>: maintain k candidate sequences, pick highest joint probability — good for translation, poor for open-ended generation (tends to be bland). CME295 covers when to use each in production contexts.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">Prompting, ICL & Chain-of-Thought</div>
+        <div class="concept-desc"><b>In-context learning (ICL)</b>: LLMs adapt to tasks given only a few examples in the prompt — no weight updates. <b>Zero-shot</b>: task description only. <b>Few-shot</b>: include (input, output) examples. Mechanistically, the model treats examples as "implicit gradient descent" via attention. <b>Chain-of-Thought (CoT)</b>: "Let's think step by step" triggers intermediate reasoning steps, dramatically improving multi-step arithmetic and logic. <b>Self-consistency</b>: sample multiple CoT reasoning paths, majority-vote the final answer — reduces variance. CME295 covers <b>prompt sensitivity</b> — small phrasing changes cause large performance swings, and strategies like prompt templates and few-shot selection to mitigate this.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept-section">
+    <h3 style="background:#2a0d0d;color:var(--cme295)">L4 · LLM Training — Pretraining to LoRA</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">Pretraining at Scale</div>
+        <div class="concept-desc">LLMs are pretrained on trillions of tokens (The Pile, Common Crawl, books, code, Wikipedia). <b>Scaling laws</b> (Chinchilla, Kaplan et al.): loss scales as a power law in model size N and data D. Chinchilla optimal: N and D should scale together — 70B model needs ~1.4T tokens. Training uses <b>tensor parallelism</b> (split model across GPUs), <b>pipeline parallelism</b> (split layers), <b>data parallelism</b> (replicate model, split data), and <b>ZeRO optimizer</b> (shard optimizer states). Mixed precision (BF16 forward, FP32 gradient accumulation) reduces memory 2×. CME295 walks through the full training recipe of LLaMA-2 as a concrete example.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">Quantization</div>
+        <div class="concept-desc">Store model weights in lower precision to reduce memory and speed up inference. <b>FP16/BF16</b>: 2 bytes vs 4 for FP32, minimal quality loss. <b>INT8</b>: 1 byte, requires calibration. <b>INT4/GPTQ</b>: 0.5 bytes, quality drops but usable for inference. <b>QLoRA</b>: fine-tune a 4-bit quantized base model with adapters — enables fine-tuning 65B models on a single 48GB GPU. Key technique: <b>double quantization</b> (quantize the quantization constants) and <b>NF4</b> (normally distributed float 4-bit) optimized for weight distributions. CME295 covers when quantization is lossless vs. when you sacrifice capability.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">Supervised Fine-Tuning & LoRA</div>
+        <div class="concept-desc"><b>SFT (Supervised Fine-Tuning)</b>: continue training the pretrained model on high-quality (instruction, response) pairs — teaches the model to follow instructions rather than just predict text. Dataset quality matters more than quantity (LIMA: 1000 examples can suffice). <b>LoRA (Low-Rank Adaptation)</b>: instead of updating all weights W, add trainable low-rank matrices: W' = W + BA where B ∈ ℝ^(d×r), A ∈ ℝ^(r×k), r ≪ min(d,k). Only A and B are trained (typically r=8–64, vs. thousands in full fine-tuning). At inference, merge: W' = W + BA, zero extra latency. Typically applied to attention Q, K, V, and output projections.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept-section">
+    <h3 style="background:#2a0d0d;color:var(--cme295)">L5 · Preference Tuning — RLHF, PPO, DPO</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">RLHF Pipeline</div>
+        <div class="concept-desc"><b>Reinforcement Learning from Human Feedback</b> (InstructGPT, ChatGPT): three stages. (1) <b>SFT</b>: fine-tune on demonstrations. (2) <b>Reward Model (RM)</b>: train a model to predict human preference — show pairs of model outputs, human labels which is better, train RM to assign higher score to preferred output. (3) <b>RL fine-tuning</b>: optimize SFT model to maximize RM score using PPO, with a KL penalty to prevent the model drifting too far from the SFT baseline. The KL term is crucial — without it, the model exploits the reward model (reward hacking). CME295 covers how Claude, ChatGPT, and Gemini all use variants of this pipeline.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">DPO — Direct Preference Optimization</div>
+        <div class="concept-desc">RLHF is complex and unstable. <b>DPO</b> (Rafailov et al., 2023) shows the RL optimization problem has a closed-form solution that can be trained directly via supervised learning — no separate reward model, no PPO. Loss: <code>-log σ(β log(π(y_w|x)/π_ref(y_w|x)) - β log(π(y_l|x)/π_ref(y_l|x)))</code> — maximize the probability of preferred response relative to rejected response, measured against a reference model. β controls how far to drift from reference. Simpler, more stable, comparable results. <b>IPO, KTO, ORPO</b> are further variants CME295 covers.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept-section">
+    <h3 style="background:#2a0d0d;color:var(--cme295)">L6 · LLM Reasoning — RL, GRPO, Scaling</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">Reasoning Models (o1, DeepSeek-R1)</div>
+        <div class="concept-desc">A new paradigm beyond CoT prompting: train the model to <b>think before answering</b>. OpenAI o1 uses long internal reasoning chains (<b>chain-of-thought scratchpads</b>) trained with RL against verifiable rewards (math correctness, code execution). Key insight: compute at inference time (longer thinking) substitutes for more parameters. <b>Test-time compute scaling</b>: more thinking → better answers, giving a new scaling axis beyond model size and training data. DeepSeek-R1 showed this can be reproduced with open weights. CME295 covers the training recipe: start with SFT on reasoning traces, then RL with process reward models (PRM) that reward correct intermediate steps, not just final answers.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">GRPO — Group Relative Policy Optimization</div>
+        <div class="concept-desc">PPO for LLMs requires a separate value model (critic) — doubling memory. <b>GRPO</b> (used in DeepSeek-R1) eliminates the critic: for each question, generate G responses, compute their rewards, normalize rewards within the group as the baseline. Update policy to increase probability of above-average responses. More memory-efficient than PPO, stabilizes training by using relative rather than absolute reward signals. CME295 covers why group normalization works as a variance reduction technique and how the KL divergence penalty is implemented to prevent policy collapse.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept-section">
+    <h3 style="background:#2a0d0d;color:var(--cme295)">L7 · Agentic LLMs — RAG, Tools, ReAct</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">Retrieval-Augmented Generation (RAG)</div>
+        <div class="concept-desc">LLMs have stale knowledge (training cutoff) and limited context. <b>RAG</b>: at query time, retrieve relevant documents from an external corpus, inject them into the context. Pipeline: (1) <b>Indexing</b>: chunk documents, embed with a retrieval model (e.g. text-embedding-ada-002), store in a vector database (Pinecone, Chroma, Qdrant). (2) <b>Retrieval</b>: embed the query, find top-k nearest chunks by cosine similarity. (3) <b>Generation</b>: prepend retrieved chunks to the prompt. <b>Advanced RAG</b>: HyDE (generate hypothetical answer to improve retrieval query), re-ranking (cross-encoder scores retrieved chunks), recursive retrieval, and query decomposition for complex questions.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">Function Calling & Tool Use</div>
+        <div class="concept-desc">LLMs can be trained/prompted to emit structured tool calls instead of natural language responses. The model outputs JSON: <code>{"tool": "search", "query": "current weather NYC"}</code>. The host system executes the tool and returns results. <b>Parallel function calling</b>: model can emit multiple tool calls in one turn (GPT-4, Claude 3). Enables: web search, code execution, database queries, API calls, email sending. CME295 covers the <b>function calling fine-tuning recipe</b>: SFT on (instruction, tool-call, result, response) traces. Key challenge: teaching the model when to call tools vs. answer from memory, and how to handle tool errors gracefully.</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">ReAct Framework & Agents</div>
+        <div class="concept-desc"><b>ReAct</b> (Yao et al., 2022): interleave <b>Reason</b>ing and <b>Act</b>ion traces. Model alternates: Thought → Action → Observation → Thought → Action... until task complete. The Thought step gives the model a scratchpad to plan — dramatically improves multi-step task completion vs. pure action prediction. <b>Agent architectures</b>: single-agent (one LLM loop), <b>multi-agent</b> (orchestrator delegates to specialized subagents), hierarchical planning (high-level planner + low-level executors). CME295 covers memory types: in-context (conversation history), external (vector DB), procedural (fine-tuned skills). Directly relevant to Claude Code's multi-agent orchestration patterns.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept-section">
+    <h3 style="background:#2a0d0d;color:var(--cme295)">L8 · LLM Evaluation — LLM-as-Judge</h3>
+    <div class="concept-body">
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">Why Traditional Metrics Fail</div>
+        <div class="concept-desc"><b>BLEU, ROUGE</b>: n-gram overlap metrics from the pre-LLM era — fail for open-ended generation where many valid answers exist. "The cat is on the mat" vs. "A feline rests upon the rug" — BLEU score near zero, semantically identical. Human evaluation is the gold standard but expensive and slow. <b>LLM-as-a-Judge</b>: use a capable LLM (GPT-4, Claude) to score model outputs against a rubric. Scales automatically, correlates well with human preferences on many tasks. CME295 covers benchmark suite design: MMLU (knowledge), HumanEval (coding), GSM8K (math), MT-Bench (instruction following), LMSYS Chatbot Arena (human preference head-to-head).</div>
+      </div>
+      <div class="concept-row">
+        <div class="concept-label" style="color:var(--cme295)">Biases & Best Practices</div>
+        <div class="concept-desc">LLM judges have systematic biases: <b>position bias</b> (prefer answer A when shown first), <b>verbosity bias</b> (prefer longer answers regardless of quality), <b>self-enhancement bias</b> (models rate outputs similar to their own style higher), <b>sycophancy</b> (agree with the user's implied preference). Mitigations: randomize answer order and average scores, use pairwise comparison with swapped positions, calibrate with known-quality anchor responses. <b>Rubric design</b> is critical: "Is this response accurate?" is worse than "Does the response correctly solve the stated math problem, showing each step? Score 1-5 with examples." CME295 notes Anthropic's Constitutional AI approach as a structured rubric framework.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== COMPARE ==================== -->
+<div class="panel" id="panel-compare">
+  <div style="margin-bottom:20px">
+    <h2 style="font-size:16px;margin-bottom:4px">Side-by-Side Comparison</h2>
+    <p style="color:var(--muted);font-size:13px">Choose the right course for your level and goals</p>
+  </div>
+  <div style="overflow-x:auto;margin-bottom:20px">
+  <table class="comparison">
+    <thead><tr><th>Dimension</th><th style="color:var(--cs229)">CS229</th><th style="color:var(--cs230)">CS230</th><th style="color:var(--cs25)">CS25</th><th style="color:var(--cme295)">CME295</th></tr></thead>
+    <tbody>
+      <tr><td>Focus</td><td>Classical ML theory + algorithms</td><td>Deep learning architectures + projects</td><td>Cutting-edge Transformer research</td><td>LLM stack end-to-end</td></tr>
+      <tr><td>Level</td><td>Graduate (heavy math)</td><td>Graduate (applied/practical)</td><td>Seminar (research-level)</td><td>Graduate (practitioner)</td></tr>
+      <tr><td>Format</td><td>20 lectures + problem sets</td><td>10 lectures + Coursera + project</td><td>Weekly guest talks (no HW)</td><td>9 lectures + midterm/final</td></tr>
+      <tr><td>Prerequisites</td><td>Calculus, LinAlg, Prob, Python</td><td>CS229 / equiv ML background</td><td>Interest in AI</td><td>Calculus, LinAlg, basic ML</td></tr>
+      <tr><td>CNNs / Vision</td><td>Minimal</td><td>Deep (ResNet, YOLO)</td><td>ViT, DALL-E, Sora</td><td>Minimal</td></tr>
+      <tr><td>RNNs / Seq Models</td><td>Minimal</td><td>Deep (LSTM, GRU, Seq2Seq)</td><td>Historical context</td><td>Intro in L1</td></tr>
+      <tr><td>Transformers</td><td>None</td><td>Intro (L8)</td><td>Very deep (frontier)</td><td>Deep (L1–L3)</td></tr>
+      <tr><td>LLM Training/Tuning</td><td>None</td><td>None</td><td>Covered by speakers</td><td>L4 + L5 full lectures</td></tr>
+      <tr><td>RLHF / DPO</td><td>None</td><td>None</td><td>Guest lectures</td><td>Full lecture L5</td></tr>
+      <tr><td>Agents / RAG</td><td>None</td><td>None</td><td>Recent versions</td><td>Full lecture L7</td></tr>
+      <tr><td>LLM Eval</td><td>None</td><td>None</td><td>Touched on</td><td>Full lecture L8</td></tr>
+      <tr><td>YouTube Access</td><td>✅ Full playlist</td><td>✅ Full playlist</td><td>✅ Millions of views</td><td>✅ 9 direct links</td></tr>
+      <tr><td>Best For</td><td>ML foundations, research, interviews</td><td>Building DL systems, vision, NLP</td><td>Staying current, inspiration</td><td>Building LLM products/agents</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:12px">🗺️ Recommended Learning Path</h3>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg3);border-radius:6px;border-left:3px solid var(--cs229)">
+        <div style="font-size:20px;flex-shrink:0">1️⃣</div>
+        <div><span style="color:var(--cs229);font-weight:700">CS229 — Machine Learning</span><br><span style="color:var(--muted);font-size:12px">Build the mathematical bedrock. Gradient descent, MLE, SVMs, EM algorithm, PCA, MDPs. You'll understand <em>why</em> things work, not just how to use them. Essential for reading any ML paper.</span></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg3);border-radius:6px;border-left:3px solid var(--cs230)">
+        <div style="font-size:20px;flex-shrink:0">2️⃣</div>
+        <div><span style="color:var(--cs230);font-weight:700">CS230 — Deep Learning</span><br><span style="color:var(--muted);font-size:12px">Apply the foundations to neural networks. BatchNorm, Adam, ResNets, LSTMs, transfer learning, full project lifecycle. The bridge from math to working systems. Pair with Coursera assignments for hands-on practice.</span></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg3);border-radius:6px;border-left:3px solid var(--cme295)">
+        <div style="font-size:20px;flex-shrink:0">3️⃣</div>
+        <div><span style="color:var(--cme295);font-weight:700">CME295 — Transformers & LLMs</span><br><span style="color:var(--muted);font-size:12px">Go deep on the LLM stack end-to-end: architecture tricks (MQA, GQA, RoPE) → pretraining → LoRA → RLHF/DPO → reasoning (GRPO) → agents (RAG, ReAct) → evaluation (LLM-as-judge). Directly actionable for Claude multi-agent and Salesforce AI work.</span></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg3);border-radius:6px;border-left:3px solid var(--cs25)">
+        <div style="font-size:20px;flex-shrink:0">4️⃣</div>
+        <div><span style="color:var(--cs25);font-weight:700">CS25 — Transformers United (ongoing)</span><br><span style="color:var(--muted);font-size:12px">Watch weekly to stay on the research frontier. Pick by topic: V6 L1 for Transformer overview, MoE architecture deep-dive, SSMs vs. Transformers tradeoffs, serving at scale. Best consumed as a recurring research seminar alongside your other work.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
